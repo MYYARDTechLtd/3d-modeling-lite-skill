@@ -1,6 +1,9 @@
 # 3D Modeling Lite Skill
 
 讓 AI 在**沒有顯卡、不能裝 CAD 軟體**的電腦上，用寫程式的方式畫 3D 模型。
+
+> 3D 引擎使用開源專案 **Sculta**（作者 wrong-nebula，GPL-3.0）：https://github.com/wrong-nebula/sculta
+> 本 repo 是包在它外面的 AI 技能（安裝、建模流程、驗收、真空成型母模的設計規則），與 Sculta 官方無合作關係。
 完整版（FreeCAD＋Blender）是 [3d-modeling-skill](https://github.com/MYYARDTechLtd/3d-modeling-skill)；這份是給低配環境用的版本，例如雲端代理的電腦（Meta Muse 等）、小主機、筆電。
 
 | | 完整版 | 低配版（這份） |
@@ -28,7 +31,7 @@
 - 不依賴任何 pip／npm 套件；建模與出圖完全離線。
 
 ## 第三方
-Sculta（GPL-3.0）不包含在本 repo，安裝腳本從官方 Release 下載固定版本並比對 SHA-256。
+[Sculta](https://github.com/wrong-nebula/sculta)（GPL-3.0，© wrong-nebula）不包含在本 repo，安裝腳本從[官方 Release](https://github.com/wrong-nebula/sculta/releases) 下載固定版本並比對 SHA-256。
 
 ## License
 MIT（本 repo 的文件與腳本）
