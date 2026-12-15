@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build one Sculta model and produce everything needed to check and deliver it.
 
-usage: build.py <model.sculta> <output-dir> [name] [--step]
+usage: python3 build.py <model.sculta> <output-dir> [name] [--step]
+       (Windows: python instead of python3; absolute paths are safest)
 
 Writes into <output-dir>:
   <name>.stl        for slicing / printing
@@ -13,7 +14,9 @@ Writes into <output-dir>:
   <name>.log        engine report (WT / NM / size / volume / critique)
 Exit code is non-zero if the model is not watertight or the script has errors.
 """
-import os, shutil, subprocess, sys
+import os, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # works even under python -I
+from sculta_path import find_sculta, VERSION
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 want_step = "--step" in sys.argv
@@ -22,25 +25,16 @@ if len(args) < 2:
 src, out = os.path.abspath(args[0]), os.path.abspath(args[1])
 name = args[2] if len(args) > 2 else os.path.splitext(os.path.basename(src))[0]
 os.makedirs(out, exist_ok=True)
-def find_sculta():
-    env = os.environ.get("SCULTA_BIN")
-    if env:
-        return env
-    found = shutil.which("sculta")
-    if found:
-        return found
-    for cand in (os.path.expanduser("~/.local/bin/sculta"),
-                 os.path.join(os.environ.get("LOCALAPPDATA", ""), "sculta", "0.4.7", "sculta.exe")):
-        if os.path.exists(cand):
-            return cand
-    return None
-
-
 sculta = find_sculta()
 if not sculta:
-    sys.exit("sculta is not installed: run scripts/install_sculta.py first")
+    sys.exit(f"sculta {VERSION} is not installed: run scripts/install_sculta.py first")
 code = open(src, encoding="utf-8").read()
 p = lambda ext: os.path.join(out, name + ext)
+
+# remove this model's old outputs first, so a failed run never leaves stale files that look fine
+for ext in (".stl", ".glb", ".step", ".png", "_top.png", ".svg", ".log"):
+    if os.path.exists(p(ext)):
+        os.remove(p(ext))
 
 
 def run(extra):

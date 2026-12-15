@@ -17,12 +17,14 @@ description: Low-spec 3D modeling by writing code, no GPU, no FreeCAD or Blender
 3. 自由曲面、人物、動物、寫實雕塑 → 這裡做不到，請改用完整版的 Blender 路
 4. 其餘（支架、墊塊、盒子、標示牌、立體字、展示樣品、簡單母模、一次比很多種尺寸）→ **用這裡**
 
-規格缺的時候，使用者給的數字一定照用，其餘自己決定並列出來，標明哪些是自己定的。參考圖上的數字未必可信，先問。
+規格缺的時候：使用者給的數字一定照用。**只影響外觀的尺寸**可以自己決定，交付時列出來並標明是自己定的；**影響組裝、配合、能不能印、能不能成型的尺寸**（孔徑、壁厚、配合間隙、拔模、放不放得進機台）要先問。參考圖上的數字未必可信，先問。
 
 ## 2. 安裝（第一次）
 
+以下指令的 `<技能>` 是這個技能資料夾的完整路徑；Windows 把 `python3` 換成 `python`。
+
 ```
-python3 scripts/install_sculta.py
+python3 <技能>/scripts/install_sculta.py
 ```
 從 Sculta 官方 GitHub Release 下載固定版本，比對 SHA-256 後裝到使用者目錄，不需要 root 或套件管理員。
 校驗碼不符會拒絕安裝：**不要改掉校驗碼硬裝**，回報給使用者。
@@ -30,14 +32,17 @@ python3 scripts/install_sculta.py
 ## 3. 流程
 
 1. 寫模型檔 `<名稱>.sculta`：第一行 `units("mm")`，尺寸全放開頭當參數，暫時用的零件名稱前面加 `_`。
-   語法參考：`sculta spec`（進階：`sculta spec --topic deform|curves|uv|remesh|scene`）。
+   **模型檔和輸出放在使用者的工作資料夾，不要寫進技能資料夾。**
+   語法參考：`python3 <技能>/scripts/sculta.py spec`（進階：`... spec --topic deform|curves|uv|remesh|scene`）。
+   Sculta 不一定在 PATH 上，一律透過 `scripts/sculta.py` 呼叫，不要直接打 `sculta`。
    範例：`examples/plate_with_boss.sculta`（底板＋拔模凸台＋四孔）、`examples/choco-bar-master.sculta`（巧克力片真空成型母模）。
 2. 建出來：
    ```
-   python3 scripts/build.py <名稱>.sculta out/<名稱>
+   python3 <技能>/scripts/build.py <工作資料夾>/<名稱>.sculta <工作資料夾>/out/<名稱>
    ```
    輸出 STL、GLB、四視圖 PNG、俯視圖 PNG、尺寸圖 SVG、引擎報告 `.log`；加 `--step` 另出 STEP。
-   最後一行 `RESULT ok` 才算成功。`RESULT FAIL` 就看錯誤訊息修正（會指出第幾行）。
+   最後一行**以 `RESULT ok` 開頭**才算成功。`RESULT FAIL` 就看錯誤訊息修正（會指出第幾行）。
+   每次建置會先刪掉同名的舊輸出，失敗時不會留下看起來正常的舊檔。
 3. 過三關（第 5 節），再交付。
 
 ## 4. 容易踩的坑（Sculta 0.4.7 實測）
@@ -79,3 +84,9 @@ python3 scripts/install_sculta.py
 - PLA 約 55～60°C 會軟，試片可以；反覆成型改用 PETG／ASA。
 - 碰食物的是片材（用食品級 PET／PETG），母模本身不碰食物。
 - 外框要確認放得進使用者機台的成型範圍。
+
+## 7. 維護
+
+- `skill.yaml` 是給 Meta Muse 的，本檔開頭的 frontmatter 是給 Claude Code 的。改說明或觸發詞時兩邊一起改。
+- 升級 Sculta：改 `scripts/sculta_path.py` 的 `VERSION` 和 `scripts/install_sculta.py` 的校驗碼（取自官方 Release 的 `.sha256` 檔），再跑一次 INSTALL.md 的驗證。
+
