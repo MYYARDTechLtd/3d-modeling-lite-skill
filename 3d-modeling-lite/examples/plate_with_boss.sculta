@@ -1,0 +1,27 @@
+# 範例：80 x 50 x 5 mm 底板，中間一個有拔模、根部圓角的圓凸台，四角各一個貫穿孔
+# 跟 FreeCAD 版 3d-modeling-skill 的 plate_with_boss 同一件東西，外框應為 80 x 50 x 13 mm
+units("mm")
+W = 80
+H = 50
+T = 5
+boss_d = 30
+boss_h = 8
+draft = 5          # 凸台拔模角（度）
+root = 1.0         # 凸台根部圓角，用底部外擴 1 mm 近似
+corner_r = 4
+hole_d = 4
+inset = 7
+k = tan(draft * pi / 180)
+
+_plate = box(W, H, T, z0=0) | bevel(vertical, corner_r, segs=6)
+_boss = revolve([
+    (0, T - 0.5),
+    (boss_d/2 + root, T - 0.5),
+    (boss_d/2 + root, T),
+    (boss_d/2, T + root),
+    (boss_d/2 - boss_h*k, T + boss_h),
+    (0, T + boss_h)
+  ], segs=96)
+_holes = [(sx*(W/2 - inset), sy*(H/2 - inset), T/2) for (sx, sy) in [(-1,-1),(-1,1),(1,-1),(1,1)]]
+plate = _plate | add(_boss) | cut(cyl(hole_d/2, T + 4, segs=48), at=_holes)
+  | mat("pla", color=(0.72, 0.74, 0.78), roughness=0.5)

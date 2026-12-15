@@ -1,0 +1,5 @@
+name: 3d-modeling-lite
+title: 用程式畫 3D（低配版）
+description: 不需要顯卡、不用裝 CAD 軟體的 3D 建模。用 Sculta 以文字描述做出支架、盒子、立體字、展示樣品與簡單真空成型母模，輸出 STL／GLB／四視圖／尺寸圖。觸發：3D、建模、STL、母模、真空成型、巧克力模。
+category: design
+include_in_prompt: true

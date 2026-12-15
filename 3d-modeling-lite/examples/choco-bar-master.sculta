@@ -1,0 +1,37 @@
+# 巧克力片真空成型母模（正形）：底板＋2 條有拔模的巧克力片＋1 顆愛心
+units("mm")
+plate_w = 150
+plate_d = 90
+plate_t = 5
+bar_w = 30
+bar_d = 60
+bar_h = 8
+draft = 5            # 拔模角（度），外側往上收
+root = 1.0           # 牆根 R1 近似：底部 1 mm 外擴
+k = tan(draft * pi / 180)
+hx = 45               # 愛心中心 x
+
+_base = box(plate_w, plate_d, plate_t, z0=0) | bevel(top_rim, 1.0)
+
+def rect(w, d) = [(-w/2, -d/2), (w/2, -d/2), (w/2, d/2), (-w/2, d/2)]
+def bar(x) = loft([
+    (plate_t - 0.5, rect(bar_w + 2*root, bar_d + 2*root)),
+    (plate_t + root, rect(bar_w, bar_d)),
+    (plate_t + bar_h, rect(bar_w - 2*bar_h*k, bar_d - 2*bar_h*k))
+  ]) | move(x, 0, 0)
+
+def heart(s) = [(s*16*sin(t)*sin(t)*sin(t), s*(13*cos(t) - 5*cos(2*t) - 2*cos(3*t) - cos(4*t))) for t in [2*pi*i/48 for i in range(48)]]
+_heart = loft([
+    (plate_t - 0.5, heart(1.05)),
+    (plate_t + root, heart(1.0)),
+    (plate_t + 6, heart(1.0 - 6*k/14))
+  ]) | move(hx, 0, 0)
+
+_bars = [bar(x) for x in [-50, -8]]
+vx = bar_w/2 + root + 0.8
+vy = bar_d/2 + root + 0.8
+_vents = [(x + sx*vx, sy*vy, plate_t/2) for (x, sx, sy) in [(-50,-1,-1),(-50,-1,1),(-50,1,-1),(-50,1,1),(-8,-1,-1),(-8,-1,1),(-8,1,-1),(-8,1,1)]]
+# 愛心：上方凹口（兩瓣之間）是最難吸到底的凹角，加一孔；左右最寬處、下方尖端外側各一孔
+_heart_vents = [(hx, 5 + root + 2.5, plate_t/2), (hx - 17.5 - root, 3.5, plate_t/2), (hx + 17.5 + root, 3.5, plate_t/2), (hx, -17*1.05 - 1.2, plate_t/2)]
+master = _base | add(_bars) | add(_heart) | cut(cyl(0.55, plate_t + 4, segs=16), at=_vents + _heart_vents)
+  | mat("pla", color=(0.85, 0.78, 0.68), roughness=0.6)

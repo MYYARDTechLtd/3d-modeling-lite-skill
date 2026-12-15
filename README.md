@@ -1,0 +1,29 @@
+# 3D Modeling Lite Skill
+
+讓 AI 在**沒有顯卡、不能裝 CAD 軟體**的電腦上，用寫程式的方式畫 3D 模型。
+完整版（FreeCAD＋Blender）是 [3d-modeling-skill](https://github.com/MYYARDTechLtd/3d-modeling-skill)；這份是給低配環境用的版本，例如雲端代理的電腦（Meta Muse 等）、小主機、筆電。
+
+| | 完整版 | 低配版（這份） |
+|---|---|---|
+| 引擎 | FreeCAD、Blender | [Sculta](https://github.com/wrong-nebula/sculta)（約 4 MB，單一執行檔） |
+| 顯卡 | 預覽圖要 Blender | 不需要，預覽圖由 CPU 畫 |
+| 安裝 | 要裝兩套大型軟體 | 一支 Python 腳本，下載後比對校驗碼 |
+| 可編輯的 STEP | ✅ | ❌（只有網格轉的 STEP） |
+| 有機造型（公仔、曲面） | ✅ | ❌ |
+| 適合 | 機構件、公差、組裝配合 | 支架、盒子、立體字、展示樣品、簡單真空成型母模 |
+
+## 安裝
+把這個 repo 的網址交給你的 AI，請它「照 INSTALL.md 安裝這個 skill」。
+[INSTALL.md](INSTALL.md) 是寫給 AI 讀的安裝步驟。
+
+## 目前驗證到哪裡
+- 已在 Linux x86_64（含 Meta Muse 的雲端電腦）跑過安裝與範例，Sculta 0.4.7。
+- macOS、Windows、Linux ARM 的安裝腳本照官方 Release 寫好、校驗碼已釘，但還沒實際跑過。
+- 真空成型的設計值只是起始值，請實際試片。
+- AI 畫的模型仍需要人檢查，用於實際生產前請自行驗證。
+
+## 第三方
+Sculta（GPL-3.0）不包含在本 repo，安裝腳本從官方 Release 下載固定版本並比對 SHA-256。
+
+## License
+MIT（本 repo 的文件與腳本）
