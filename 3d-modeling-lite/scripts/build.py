@@ -52,6 +52,10 @@ if rc == 0:
         if r2 != 0:
             report.append(l2)
             rc = r2
+if rc != 0:   # a failed run must not leave half-written model files behind
+    for ext in (".stl", ".glb", ".step", ".png", "_top.png", ".svg"):
+        if os.path.exists(p(ext)):
+            os.remove(p(ext))
 open(p(".log"), "w", encoding="utf-8").write("\n".join(report) + "\n")
 print("\n".join(report))
 print("RESULT", "ok" if rc == 0 else "FAIL", out)

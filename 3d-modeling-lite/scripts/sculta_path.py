@@ -25,8 +25,6 @@ def version_ok(path):
 
 
 def find_sculta():
-    """The installer's copy, checked to be the pinned version. SCULTA_BIN overrides (for testing)."""
-    override = os.environ.get("SCULTA_BIN")
-    if override:
-        return override
-    return COMMAND if version_ok(COMMAND) else None
+    """The installer's copy (or SCULTA_BIN, for testing), only if it answers as the pinned version."""
+    path = os.environ.get("SCULTA_BIN") or COMMAND
+    return path if version_ok(path) else None

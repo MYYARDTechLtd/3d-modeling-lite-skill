@@ -4,7 +4,7 @@ This file is written for an AI agent (Claude Code, Meta Muse, or similar) that h
 
 No GPU, root access or package manager is needed.
 
-Commands below use `python3`; on Windows use `python` instead. `<skill>` means the full path of the installed `3d-modeling-lite` folder.
+Commands below use `python3`; on Windows use `python` instead. `<skill>` means the full path of the installed `3d-modeling-lite` folder, and `<work>` is a working folder you choose outside it (for example a new temporary folder). Put both paths in quotes if they contain spaces.
 
 ## Step 0: check the environment
 - Python 3.8 or newer: `python3 --version`.
@@ -16,7 +16,7 @@ Copy the `3d-modeling-lite` folder into the agent's skills folder:
 - Claude Code on Windows: `%USERPROFILE%\.claude\skills\3d-modeling-lite\`
 - Meta Muse: `~/workspace/custom-skills/3d-modeling-lite/` (the folder already contains the `skill.yaml` Muse expects)
 
-The folder should then contain:
+The folder should then contain at least these files (`__pycache__/` and other extra files appearing later are normal):
 ```
 3d-modeling-lite/
   SKILL.md  skill.yaml
@@ -27,7 +27,7 @@ Confirm the agent can see the skill (for example by searching your skills for `3
 
 ## Step 2: install Sculta
 ```
-python3 <skill>/scripts/install_sculta.py
+python3 "<skill>/scripts/install_sculta.py"
 ```
 Expected last line: `RESULT installed: ... (sculta 0.4.7)` or `RESULT already installed: ...`.
 It downloads the official build for this OS and CPU, checks it against the SHA-256 pinned in the script, and installs it under the user's home folder. If the checksum does not match it refuses to install; do not edit the checksum to get past it, report it to the user.
@@ -35,9 +35,9 @@ It downloads the official build for this OS and CPU, checks it against the SHA-2
 ## Step 3: verify (required)
 Use a new, empty output folder outside the skill folder, for example `<work>/3d-check`:
 ```
-python3 <skill>/scripts/sculta.py --version
-python3 <skill>/scripts/build.py <skill>/examples/plate_with_boss.sculta <work>/3d-check
-python3 <skill>/scripts/build.py <skill>/examples/choco-bar-master.sculta <work>/3d-check
+python3 "<skill>/scripts/sculta.py" --version
+python3 "<skill>/scripts/build.py" "<skill>/examples/plate_with_boss.sculta" "<work>/3d-check"
+python3 "<skill>/scripts/build.py" "<skill>/examples/choco-bar-master.sculta" "<work>/3d-check"
 ```
 Expected:
 - The first command prints `sculta 0.4.7`.
@@ -51,5 +51,6 @@ Open `plate_with_boss.png` and confirm it shows a plate with rounded corners, a 
 Report to the user which steps passed. If any step failed, say which one and show the error.
 
 ## Known gaps
+- `SCULTA_BIN` (environment variable) points the scripts at another Sculta binary for testing; it is still checked to be the pinned version.
 - Tested on Linux x86_64 (including Meta Muse) with Sculta 0.4.7. macOS, Windows and Linux ARM use the official release builds but have not been run yet.
 - To upgrade Sculta, change `VERSION` in `scripts/sculta_path.py` and the SHA-256 values in `scripts/install_sculta.py` (from the release's `.sha256` files), then rerun Step 3.
