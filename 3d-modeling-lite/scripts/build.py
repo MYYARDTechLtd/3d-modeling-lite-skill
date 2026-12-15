@@ -23,7 +23,7 @@ want_step = "--step" in sys.argv
 if len(args) < 2:
     sys.exit(__doc__)
 src, out = os.path.abspath(args[0]), os.path.abspath(args[1])
-name = args[2] if len(args) > 2 else os.path.splitext(os.path.basename(src))[0]
+name = os.path.basename(args[2]) if len(args) > 2 else os.path.splitext(os.path.basename(src))[0]   # a name, never a path
 os.makedirs(out, exist_ok=True)
 sculta = find_sculta()
 if not sculta:

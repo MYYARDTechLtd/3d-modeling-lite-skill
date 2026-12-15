@@ -58,6 +58,11 @@ os.chmod(binary, 0o755)
 if not WINDOWS:
     os.makedirs(os.path.dirname(COMMAND), exist_ok=True)
     if os.path.lexists(COMMAND):
+        # only replace a link that an earlier run of this installer made; never overwrite someone else's file
+        ours = os.path.dirname(INSTALL_DIR)
+        if not (os.path.islink(COMMAND) and os.path.realpath(COMMAND).startswith(os.path.realpath(ours) + os.sep)):
+            sys.exit(f"RESULT fail: {COMMAND} already exists and was not made by this installer; "
+                     f"move it away or ask the user (Sculta was unpacked to {binary})")
         os.remove(COMMAND)
     os.symlink(binary, COMMAND)
 
